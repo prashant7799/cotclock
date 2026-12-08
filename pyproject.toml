@@ -1,7 +1,7 @@
 [project]
 name = "cotclock"
 version = "0.0.1"
-description = "Point-in-time store for CFTC Commitments of Traders data, gated by the real release calender"
+description = "Point-in-time store for CFTC Commitments of Traders data, gated by the real release calendar"
 readme = "README.md"
 authors = [
     { name = "Prashant Lohar", email = "120216391+prashant7799@users.noreply.github.com" }
