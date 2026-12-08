@@ -1,0 +1,40 @@
+[project]
+name = "cotclock"
+version = "0.0.1"
+description = "Point-in-time store for CFTC Commitments of Traders data, gated by the real release calender"
+readme = "README.md"
+authors = [
+    { name = "Prashant Lohar", email = "120216391+prashant7799@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "httpx>=0.29.0",
+]
+
+[project.scripts]
+cotclock = "cotclock:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
