@@ -2,12 +2,19 @@
 
 import csv
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Any
+
+import httpx
 
 URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"  # Legacy report, futures only
+PAGE_SIZE = 1000
 CODE_PATTERN = re.compile(r"[0-9A-Z]{6}")
+
+Row = dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -28,3 +35,17 @@ def where_clause(codes: list[str], since: date) -> str:
             raise ValueError(f"not a CFTC contract code: {code!r}")
     quoted = ",".join(f"'{code}'" for code in codes)
     return f"cftc_contract_market_code in({quoted}) AND report_date_as_yyyy_mm_dd >= '{since.isoformat()}'"
+
+
+def fetch_pages(client: httpx.Client, where: str, page_size: int = PAGE_SIZE) -> Iterator[list[Row]]:
+    offset = 0
+    while True:
+        params: dict[str, str | int] = {"$where": where, "$order": "id", "$limit": page_size, "$offset": offset}
+        response = client.get(URL, params=params)
+        response.raise_for_status()
+        page: list[Row] = response.json()
+        if page:
+            yield page
+        if len(page) < page_size:
+            return
+        offset += page_size
