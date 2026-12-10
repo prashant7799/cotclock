@@ -1,11 +1,12 @@
 import json
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+import duckdb
 import httpx
 import pytest
 
-from cotclock.cftc import fetch_pages, load_markets, where_clause
+from cotclock.cftc import fetch_pages, load_markets, save_raw, where_clause
 
 FIXTURE = Path(__file__).parent / "fixtures" / "legacy_fo_sample.json"
 MARKETS = Path(__file__).parent.parent / "config" / "markets.csv"
@@ -65,3 +66,19 @@ def test_an_empty_page_ends_the_loop() -> None:
     pages = list(fetch_pages(client, "any filter", page_size=3))
     assert [len(page) for page in pages] == [3]
     assert offsets == [0, 3]
+
+
+def test_save_raw_keeps_each_row_exactly_as_sent(tmp_path: Path) -> None:
+    rows = load_fixture()
+    india = timezone(timedelta(hours=5, minutes=30))
+    path = save_raw(rows, tmp_path, datetime(2026, 12, 4, 15, 30, tzinfo=india))
+    assert path.name == "fetched_20261204T100000Z.parquet"
+    table = duckdb.read_parquet(str(path))
+    assert table.columns == ["fetched_at", "row"]
+    assert [str(t) for t in table.types] == ["TIMESTAMP WITH TIME ZONE", "JSON"]
+    assert [json.loads(text) for (text,) in table.select("row").fetchall()] == rows
+
+
+def test_save_raw_refuses_a_time_without_a_zone(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="time zone"):
+        save_raw([], tmp_path, datetime(2026, 12, 4, 10, 0))
