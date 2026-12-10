@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from cotclock!")
+"""cotclock: CFTC positions, each row stamped with the time it became public."""
