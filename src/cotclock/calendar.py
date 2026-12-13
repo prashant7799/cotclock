@@ -1,0 +1,26 @@
+"""The CFTC release calendar: when each weekly report became public."""
+
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+import duckdb
+
+NEW_YORK = ZoneInfo("America/New_York")  # the CFTC releases at 15:30 New York time, EST or EDT
+RELEASE_TIME = time(15, 30)
+FRIDAY = 4  # date.weekday(): Monday is 0, Friday is 4
+
+
+def normal_release(report_date: date) -> datetime:
+    """The Friday of the report's own week, 15:30 New York time."""
+    friday = report_date + timedelta(days=FRIDAY - report_date.weekday())
+    return datetime.combine(friday, RELEASE_TIME, tzinfo=NEW_YORK)
+
+
+def report_dates(since: date, until: date) -> list[date]:
+    """The real report dates in data/, never a computed Tuesday."""
+    query = (
+        "SELECT DISTINCT CAST(row->>'report_date_as_yyyy_mm_dd' AS DATE) AS report_date "
+        "FROM 'data/raw/legacy_fo/*.parquet' "
+        "WHERE report_date BETWEEN ? AND ? ORDER BY report_date"
+    )
+    return [report_date for (report_date,) in duckdb.execute(query, [since, until]).fetchall()]

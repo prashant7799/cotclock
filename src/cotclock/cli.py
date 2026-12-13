@@ -6,6 +6,7 @@ from pathlib import Path
 
 import httpx
 
+from cotclock.calendar import normal_release, report_dates
 from cotclock.cftc import fetch_pages, load_markets, save_raw, where_clause
 
 
@@ -14,7 +15,15 @@ def main(argv: list[str] | None = None) -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     fetch = commands.add_parser("fetch", help="download Legacy futures-only rows and save them as raw Parquet")
     fetch.add_argument("--since", type=date.fromisoformat, default=date(2022, 1, 1), help="first report date")
+    normal = commands.add_parser("normal-rows", help="print a normal calendar row for each report date in data/")
+    normal.add_argument("--since", type=date.fromisoformat, required=True, help="first report date")
+    normal.add_argument("--until", type=date.fromisoformat, required=True, help="last report date")
     args = parser.parse_args(argv)
+
+    if args.command == "normal-rows":
+        for report_date in report_dates(args.since, args.until):
+            print(f"{report_date},{normal_release(report_date):%Y-%m-%d %H:%M},normal,,,,")
+        return
 
     markets = load_markets(Path("config/markets.csv"))
     where = where_clause([market.code for market in markets], args.since)
