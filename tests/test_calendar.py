@@ -22,10 +22,12 @@ def test_every_release_comes_after_its_report_date() -> None:
     assert bad == []
 
 
-def test_every_fixture_week_has_exactly_one_active_row() -> None:
+def test_every_report_week_has_exactly_one_active_row() -> None:
     weeks = {date.fromisoformat(row["report_date_as_yyyy_mm_dd"][:10]) for row in json.loads(FIXTURE.read_text())}
-    active = Counter(row.report_date for row in active_rows(load_calendar(SEED)))
     assert len(weeks) == 25
+    rows = load_calendar(SEED)
+    weeks |= {row.report_date for row in rows}  # the fixture has no 2025 shutdown weeks
+    active = Counter(row.report_date for row in active_rows(rows))
     bad = [week for week in sorted(weeks) if active[week] != 1]
     assert bad == []
 
