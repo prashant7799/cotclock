@@ -58,3 +58,8 @@ def load_calendar(path: Path) -> list[CalendarRow]:
             )
             for line in csv.DictReader(f)
         ]
+
+
+def active_rows(rows: list[CalendarRow]) -> list[CalendarRow]:
+    """The rows still in force. An old plan has a superseded_by date."""
+    return [row for row in rows if row.superseded_by is None]
