@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test check
+.PHONY: setup fmt lint test check measure
 
 setup:
 		uv sync
@@ -16,3 +16,6 @@ test:
 		uv run pytest
 
 check: lint test		
+
+measure:
+		uv run cotclock measure

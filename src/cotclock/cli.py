@@ -8,6 +8,7 @@ import httpx
 
 from cotclock.calendar import normal_release, report_dates
 from cotclock.cftc import fetch_pages, load_markets, save_raw, where_clause
+from cotclock.measure import write_report
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -18,7 +19,12 @@ def main(argv: list[str] | None = None) -> None:
     normal = commands.add_parser("normal-rows", help="print a normal calendar row for each report date in data/")
     normal.add_argument("--since", type=date.fromisoformat, required=True, help="first report date")
     normal.add_argument("--until", type=date.fromisoformat, required=True, help="last report date")
+    commands.add_parser("measure", help="compare the naive release rule with the calendar; write results/naive_lag.md")
     args = parser.parse_args(argv)
+
+    if args.command == "measure":
+        print(write_report())
+        return
 
     if args.command == "normal-rows":
         for report_date in report_dates(args.since, args.until):
