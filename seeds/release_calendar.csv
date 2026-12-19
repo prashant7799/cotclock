@@ -43,9 +43,9 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2022-10-18,2022-10-21 15:30,normal,,,,
 2022-10-25,2022-10-28 15:30,normal,,,,
 2022-11-01,2022-11-04 15:30,normal,,,,
-2022-11-08,2022-11-11 15:30,normal,,,,
+2022-11-08,2022-11-14 15:30,holiday_shift,https://web.archive.org/web/20221107223131/https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2022 schedule page; November 14*; scheduled date; API rows 15:30 that day
 2022-11-15,2022-11-18 15:30,normal,,,,
-2022-11-22,2022-11-25 15:30,normal,,,,
+2022-11-22,2022-11-28 15:30,holiday_shift,https://web.archive.org/web/20221107223131/https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2022 schedule page; November 28*; scheduled date; API rows 15:30 that day
 2022-11-29,2022-12-02 15:30,normal,,,,
 2022-12-06,2022-12-09 15:30,normal,,,,
 2022-12-13,2022-12-16 15:30,normal,,,,
@@ -77,7 +77,7 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2023-06-13,2023-06-16 15:30,normal,,,,
 2023-06-20,2023-06-23 15:30,normal,,,,
 2023-06-27,2023-06-30 15:30,normal,,,,
-2023-07-03,2023-07-07 15:30,normal,,,,
+2023-07-03,2023-07-07 15:30,normal,https://web.archive.org/web/20230929025857/https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,Monday data (Tue 4 Jul holiday); 2023 schedule page; July 07**; the Friday rule already gives Fri 7 Jul
 2023-07-11,2023-07-14 15:30,normal,,,,
 2023-07-18,2023-07-21 15:30,normal,,,,
 2023-07-25,2023-07-28 15:30,normal,,,,
@@ -95,9 +95,9 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2023-10-17,2023-10-20 15:30,normal,,,,
 2023-10-24,2023-10-27 15:30,normal,,,,
 2023-10-31,2023-11-03 15:30,normal,,,,
-2023-11-07,2023-11-10 15:30,normal,,,,
+2023-11-07,2023-11-13 15:30,holiday_shift,https://web.archive.org/web/20230929025857/https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2023 schedule page; November 13*; scheduled date; API rows 15:30 that day
 2023-11-14,2023-11-17 15:30,normal,,,,
-2023-11-21,2023-11-24 15:30,normal,,,,
+2023-11-21,2023-11-27 15:30,holiday_shift,https://web.archive.org/web/20230929025857/https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2023 schedule page; November 27*; scheduled date; API rows 15:30 that day
 2023-11-28,2023-12-01 15:30,normal,,,,
 2023-12-05,2023-12-08 15:30,normal,,,,
 2023-12-12,2023-12-15 15:30,normal,,,,
