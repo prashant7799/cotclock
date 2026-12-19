@@ -55,13 +55,13 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2023-01-10,2023-01-13 15:30,normal,,,,
 2023-01-17,2023-01-20 15:30,normal,,,,
 2023-01-24,2023-01-27 15:30,normal,,,,
-2023-01-31,2023-02-03 15:30,normal,,,,
-2023-02-07,2023-02-10 15:30,normal,,,,
-2023-02-14,2023-02-17 15:30,normal,,,,
-2023-02-21,2023-02-24 15:30,normal,,,,
-2023-02-28,2023-03-03 15:30,normal,,,,
-2023-03-07,2023-03-10 15:30,normal,,,,
-2023-03-14,2023-03-17 15:30,normal,,,,
+2023-01-31,2023-02-24 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 24 Feb 2023; original Fri 3 Feb; date first planned in press release 8662-23; time assumed 15:30 ET
+2023-02-07,2023-03-03 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 3 Mar 2023; original Fri 10 Feb; time assumed 15:30 ET
+2023-02-14,2023-03-08 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 8 Mar 2023; original Fri 17 Feb; time assumed 15:30 ET
+2023-02-21,2023-03-10 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 10 Mar 2023; original Fri 24 Feb; time assumed 15:30 ET
+2023-02-28,2023-03-14 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 14 Mar 2023; original Fri 3 Mar; time assumed 15:30 ET (EDT)
+2023-03-07,2023-03-16 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 16 Mar 2023; original Fri 10 Mar; time assumed 15:30 ET (EDT)
+2023-03-14,2023-03-21 15:30,incident,https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm,,,third-party provider cyber incident; announcement of 21 Mar 2023; original Fri 17 Mar; no report on 17 Mar; time assumed 15:30 ET (EDT)
 2023-03-21,2023-03-24 15:30,normal,,,,
 2023-03-28,2023-03-31 15:30,normal,,,,
 2023-04-04,2023-04-07 15:30,normal,,,,
