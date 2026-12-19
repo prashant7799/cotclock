@@ -1,5 +1,6 @@
 """Run the SQL files in sql/ on raw Parquet files and the release calendar."""
 
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,13 @@ def connect(raw_files: str, seed: Path) -> duckdb.DuckDBPyConnection:
 def as_dicts(result: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:
     names = [column[0] for column in result.description]
     return [dict(zip(names, row, strict=True)) for row in result.fetchall()]
+
+
+def as_of(con: duckdb.DuckDBPyConnection, when: datetime) -> list[dict[str, Any]]:
+    """The newest row per market that was already public at that moment."""
+    if when.tzinfo is None:
+        raise ValueError("as_of needs a time zone")
+    return as_dicts(con.execute(read_sql("02_as_of.sql"), {"as_of": when}))
 
 
 def naive_vs_real(con: duckdb.DuckDBPyConnection) -> dict[str, Any]:
