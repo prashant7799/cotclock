@@ -215,7 +215,7 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2025-12-23,2025-12-31 15:30,shutdown_catchup,https://mondovisione.com/news/cftc-commitments-of-traders-release-schedule-update-20251219,2025-12-19,,third-party copy; 24-26 Dec 2025 closures; time assumed 15:30 ET
 2025-12-23,2026-01-09 15:30,shutdown_catchup,https://www.cftc.gov/PressRoom/PressReleases/9138-25,2025-11-18,2025-12-09,time assumed 15:30 ET
 2025-12-23,2025-12-29 15:30,shutdown_catchup,https://www.cftc.gov/PressRoom/PressReleases/9147-25,2025-12-09,2025-12-19,time assumed 15:30 ET
-2025-12-30,2026-01-05 15:30,holiday_shift,https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2026 schedule page; January 05*
+2025-12-30,2026-01-05 15:30,holiday_shift,https://web.archive.org/web/20260108202454/https://www.cftc.gov/zh-hans/node/132401,,,2026 schedule page; January 05*
 2025-12-30,2026-01-13 15:30,shutdown_catchup,https://www.cftc.gov/PressRoom/PressReleases/9138-25,2025-11-18,2025-12-09,time assumed 15:30 ET
 2026-01-06,2026-01-09 15:30,normal,,,,
 2026-01-06,2026-01-16 15:30,shutdown_catchup,https://www.cftc.gov/PressRoom/PressReleases/9138-25,2025-11-18,2025-12-09,time assumed 15:30 ET
@@ -242,9 +242,9 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2026-05-26,2026-05-29 15:30,normal,,,,
 2026-06-02,2026-06-05 15:30,normal,,,,
 2026-06-09,2026-06-12 15:30,normal,,,,
-2026-06-16,2026-06-22 15:30,holiday_shift,https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2026 schedule page; June 22*
+2026-06-16,2026-06-22 15:30,holiday_shift,https://web.archive.org/web/20260108202454/https://www.cftc.gov/zh-hans/node/132401,,,2026 schedule page; June 22*
 2026-06-23,2026-06-26 15:30,normal,,,,
-2026-06-30,2026-07-06 15:30,holiday_shift,https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2026 schedule page; July 06*
+2026-06-30,2026-07-06 15:30,holiday_shift,https://web.archive.org/web/20260108202454/https://www.cftc.gov/zh-hans/node/132401,,,2026 schedule page; July 06*
 2026-07-07,2026-07-10 15:30,normal,,,,
 2026-07-14,2026-07-17 15:30,normal,,,,
 2026-07-21,2026-07-24 15:30,normal,,,,
@@ -263,9 +263,9 @@ report_date,release_at_et,rule,source_url,announced_on,superseded_by,notes
 2026-10-20,2026-10-23 15:30,normal,,,,
 2026-10-27,2026-10-30 15:30,normal,,,,
 2026-11-03,2026-11-06 15:30,normal,,,,
-2026-11-10,2026-11-16 15:30,holiday_shift,https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2026 schedule page; November 16*
+2026-11-10,2026-11-16 15:30,holiday_shift,https://web.archive.org/web/20260108202454/https://www.cftc.gov/zh-hans/node/132401,,,2026 schedule page; November 16*
 2026-11-17,2026-11-20 15:30,normal,,,,
-2026-11-24,2026-11-30 15:30,holiday_shift,https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm,,,2026 schedule page; November 30*
+2026-11-24,2026-11-30 15:30,holiday_shift,https://web.archive.org/web/20260108202454/https://www.cftc.gov/zh-hans/node/132401,,,2026 schedule page; November 30*
 2026-12-01,2026-12-04 15:30,normal,,,,
 2026-12-08,2026-12-11 15:30,normal,https://web.archive.org/web/20260108202454/https://www.cftc.gov/zh-hans/node/132401,,,last weekly report; schedule page December 11; in the API on Fri 11 Dec 15:30 New York
 2026-12-14,2026-12-16 15:30,normal,https://www.cftc.gov/PressRoom/PressReleases/9336-26,2026-12-14,,first twice-weekly report; Monday data out on Wednesday
