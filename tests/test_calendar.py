@@ -7,6 +7,8 @@ from cotclock.calendar import active_rows, load_calendar, normal_release
 
 SEED = Path(__file__).parent.parent / "seeds" / "release_calendar.csv"
 FIXTURE = Path(__file__).parent / "fixtures" / "legacy_fo_sample.json"
+TWICE_WEEKLY = {date(2026, 12, 14), date(2026, 12, 16), date(2026, 12, 21)}  # seen in the API on 25 Dec
+CANCELLED = {date(2026, 12, 15), date(2026, 12, 22)}  # weekly reports that never came (press release 9336-26)
 
 
 def test_every_exception_row_cites_an_https_source() -> None:
@@ -22,14 +24,16 @@ def test_every_release_comes_after_its_report_date() -> None:
     assert bad == []
 
 
-def test_every_report_week_has_exactly_one_active_row() -> None:
-    weeks = {date.fromisoformat(row["report_date_as_yyyy_mm_dd"][:10]) for row in json.loads(FIXTURE.read_text())}
-    assert len(weeks) == 25
+def test_every_report_date_has_exactly_one_active_row() -> None:
+    dates = {date.fromisoformat(row["report_date_as_yyyy_mm_dd"][:10]) for row in json.loads(FIXTURE.read_text())}
+    assert len(dates) == 25
     rows = load_calendar(SEED)
-    weeks |= {row.report_date for row in rows}  # the fixture has no 2025 shutdown weeks
+    dates |= {row.report_date for row in rows}  # the fixture has no 2025 shutdown weeks
+    dates |= TWICE_WEEKLY  # and no twice-weekly reports
     active = Counter(row.report_date for row in active_rows(rows))
-    bad = [week for week in sorted(weeks) if active[week] != 1]
+    bad = [day for day in sorted(dates) if active[day] != (0 if day in CANCELLED else 1)]
     assert bad == []
+    assert CANCELLED <= dates  # a cancelled report keeps its old rows in the seed
 
 
 def test_every_old_row_was_replaced_by_a_later_notice() -> None:
