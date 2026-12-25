@@ -49,11 +49,18 @@ def test_every_old_row_was_replaced_by_a_later_notice() -> None:
     assert bad == []
 
 
-def test_normal_release_is_friday_1530_new_york_time() -> None:
+def test_normal_release_weekly_is_friday_1530_new_york_time() -> None:
     summer = normal_release(date(2026, 10, 27))  # a Tuesday; the clocks go back on Sun 1 Nov 2026
     winter = normal_release(date(2026, 11, 3))  # the next Tuesday
-    monday = normal_release(date(2025, 11, 10))  # a Monday report date
+    monday = normal_release(date(2025, 11, 10))  # a Monday report date of the weekly era: still that Friday
     assert summer.isoformat() == "2026-10-30T15:30:00-04:00"
     assert winter.isoformat() == "2026-11-06T15:30:00-05:00"
     assert monday.isoformat() == "2025-11-14T15:30:00-05:00"
     assert [summer.astimezone(UTC).hour, winter.astimezone(UTC).hour] == [19, 20]
+
+
+def test_normal_release_twice_weekly_is_two_days_later() -> None:
+    monday = normal_release(date(2026, 12, 14))  # the first twice-weekly report (press release 9336-26)
+    wednesday = normal_release(date(2026, 12, 16))
+    assert monday.isoformat() == "2026-12-16T15:30:00-05:00"  # Monday data out on Wednesday
+    assert wednesday.isoformat() == "2026-12-18T15:30:00-05:00"  # Wednesday data out on Friday

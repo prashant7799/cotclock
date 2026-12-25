@@ -1,4 +1,4 @@
-"""The CFTC release calendar: when each weekly report became public."""
+"""The CFTC release calendar: when each COT report became public (weekly, then twice a week)."""
 
 import csv
 from dataclasses import dataclass
@@ -11,6 +11,7 @@ import duckdb
 NEW_YORK = ZoneInfo("America/New_York")  # the CFTC releases at 15:30 New York time, EST or EDT
 RELEASE_TIME = time(15, 30)
 FRIDAY = 4  # date.weekday(): Monday is 0, Friday is 4
+TWICE_WEEKLY_FROM = date(2026, 12, 14)  # the first Monday report of the twice-weekly COT (press release 9336-26)
 
 
 @dataclass(frozen=True)
@@ -25,9 +26,12 @@ class CalendarRow:
 
 
 def normal_release(report_date: date) -> datetime:
-    """The Friday of the report's own week, 15:30 New York time."""
-    friday = report_date + timedelta(days=FRIDAY - report_date.weekday())
-    return datetime.combine(friday, RELEASE_TIME, tzinfo=NEW_YORK)
+    """15:30 New York time. Weekly reports: the Friday of the report's own week. Twice-weekly: two days later."""
+    if report_date >= TWICE_WEEKLY_FROM:
+        day = report_date + timedelta(days=2)  # Monday data out on Wednesday, Wednesday data out on Friday
+    else:
+        day = report_date + timedelta(days=FRIDAY - report_date.weekday())
+    return datetime.combine(day, RELEASE_TIME, tzinfo=NEW_YORK)
 
 
 def report_dates(since: date, until: date) -> list[date]:
