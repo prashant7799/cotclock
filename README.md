@@ -1,39 +1,81 @@
 **38 of 257 weekly reports:** a backtest that treats each CFTC Commitments of Traders report as public at "report date + 3 days at 15:30 New York time" uses the report before it was public.
-<line 1: the number line, already there>
 
-<2 lines: what cotclock is, in plain words, and what question it answers>
+The Commitments of Traders (COT) report shows how many futures contracts each group of traders holds in a market on one day, the report date. Until December 2026 that day was normally a Tuesday, and the report came out on Friday at 15:30 New York time, or later after a holiday, a shutdown or an incident. Now it comes out twice a week (see the last section).
+
+cotclock is a point-in-time store for this report. It takes the release time of each report from the CFTC schedule and notices, so a backtest can ask "what was known at this moment?" and get only reports that were already public.
 
 ## What it does
 
-<4 bullets: cotclock fetch; the seed; sql/01 and sql/02 (known_at, "as of"); make measure>
+- `cotclock fetch` downloads one version of the COT report, called Legacy Futures-Only, for 30 markets (`config/markets.csv`) from the CFTC API. It saves the rows as they came, in a Parquet file with the fetch time.
+- `seeds/release_calendar.csv` is the release calendar: the release time of each report since January 2022. Normal weeks follow the CFTC rule (Friday at 15:30 New York time). Every changed date (holidays, a 2023 cyber incident, the 2025 shutdown, the twice-weekly switch) cites its source. 13 planned dates that the CFTC later replaced stay in the file, marked in the column `superseded_by`.
+- `sql/01_positions_known.sql` joins the rows to the calendar, so each row gets `known_at`, the release time of its report. `sql/02_as_of.sql` returns the newest row per market that was public at a given moment. `docs/explain_as_of.md` explains its query plan.
+- `make measure` compares the naive rule (report date + 3 days at 15:30 New York time) with the calendar and writes `results/naive_lag.md`.
 
 ## How to run it
 
-<one line: what you need (uv)>
-<a bash block with 4 commands: uv sync; uv run cotclock fetch --since 2022-01-01; make measure; make check>
-<one line: what make check runs; the tests need no download>
+You need make and uv, the Python package manager. uv installs Python 3.12 and the packages. Run the commands in the root folder of this repository.
+
+```bash
+uv sync
+uv run cotclock fetch --since 2022-01-01
+make measure
+make check
+```
+
+With a download from the second half of December 2026, `make measure` prints `38 of 258 weekly reports early`: one report more than at the top of this page (2026-12-08, which came out on time). With a download from 4 Jan 2027 or later it stops with an error until the 2027 release dates are in the calendar (see "What is not done").
+
+`make check` runs ruff, mypy and pytest. The tests need no download: they use a small CFTC sample in `tests/fixtures/` and the calendar.
+
+To ask what was known at one moment, save this as `ask.py` and run `uv run python ask.py`:
+
+```python
+from datetime import datetime
+from pathlib import Path
+
+from cotclock.asof import as_of, connect
+from cotclock.calendar import NEW_YORK
+
+con = connect("data/raw/legacy_fo/*.parquet", Path("seeds/release_calendar.csv"))
+rows = as_of(con, datetime(2023, 2, 20, 12, 0, tzinfo=NEW_YORK))
+print(len(rows), rows[0]["report_date"])  # 30 2023-01-24
+```
+
+At noon on 20 Feb 2023 the newest public report was the one of 2023-01-24. The naive rule would already use the report of 2023-02-14, which came out on 8 Mar 2023.
 
 ## The number
 
-<5 bullets: the data; the same file byte for byte; a fresh fetch gives 38 of 258; weekly reports only; the worst case>
+- Data: one fetch on 10 Dec 2026, report dates 2022-01-04 to 2026-12-01: 257 weekly reports, 30 markets, 7,710 rows.
+- The 38 weeks: 17 holiday shifts (72 hours each), 13 reports in the CFTC catch-up plan after the 2025 shutdown, 7 reports delayed by the 2023 cyber incident, and one report with Monday data, 2023-07-03 (Monday + 3 days is Thursday, but it came out on Friday: 24 hours).
+- The worst case is the report of 2025-09-30: the naive rule uses it 1129 hours (47 days) before it was public. All 38 weeks are listed in `results/naive_lag.md`, and `BUGS.md` explains the two long delays (entries 6 and 7).
+- Check against the API, which stores the time when each row was added (`:created_at`): the rows of all 38 reports arrived within one minute after the calendar time. For 19 of them the CFTC notice gives only the day. I assumed 15:30, and the API confirms it. Of the other 219 reports, 180 arrived within 90 seconds, 3 came 42 minutes to 2 hours 9 minutes late (`BUGS.md`, entry 8), and 36 (up to report 2022-09-06) cannot be checked, because the API got them all at once on 13 Sep 2022.
+- The same data gives the same `results/naive_lag.md`, byte for byte.
+- The number covers weekly reports only. From report date 2026-12-14 the COT report comes out twice a week. For the three twice-weekly reports up to 2026-12-21, the naive rule is 24 hours late, not early.
+
 ## What is not done
 
-<7 bullets: v0.1 (a dbt mart); v0.2 (scheduled runs in the cloud, a diff between two fetches, a late-report alert);
-two fetches put the same rows twice (and what should win); only the Legacy Futures-Only report;
-future rows wait for a published schedule; known_at is the scheduled time (BUGS.md entry 8);
-the tests never read data/>
+- Planned for v0.1: a dbt mart on DuckDB (staging models, a positions table, a 52-week z-score).
+- Planned for v0.2: scheduled runs in the cloud, a diff between two fetches, and an alert when a report is late.
+- The calendar ends with the report of 2026-12-28 (planned release: 30 Dec 2026). The CFTC has a tentative schedule for 2027, but its rows are not in the file yet. The next release on that schedule is 4 Jan 2027. From that day a new download has a report date without a calendar row, and `make measure` stops with an error until the row is added.
+- `known_at` is the scheduled release time, not the arrival in the API (see "The number").
+- The values are the ones in the API on the day of the download. The CFTC updated the rows of one report after its release (2022-10-04, on 14 Oct 2022), and an as-of query for that week returns the updated rows. For my 30 markets the numbers are the same as on the original report pages (`BUGS.md`, entry 9).
+- Each `cotclock fetch` adds a new Parquet file. Two fetches that cover the same report dates put those rows twice in `positions_known`, and `as_of()` may return either copy. If the CFTC changed a row between them, it should return the copy that was public at the asked moment. That rule is not built yet.
+- Only the Legacy Futures-Only report. The other COT reports are not covered.
+- The tests never read `data/`. They use 50 rows from June to November 2026, without the long delays of 2023 and 2025. A change in the live data, like the twice-weekly switch, does not make CI fail.
 
 ## Similar projects
 
-<"To my knowledge, ..." two kinds of tools, in general words; then what cotclock is: small and narrow>
+To my knowledge, related tools are of two kinds: scripts and libraries that download COT data, and point-in-time databases for other data, such as company fundamentals or economic releases. cotclock is small and narrow: the release calendar of one CFTC report, a source for every date that moved, and a test that asks 500 times "what was known at this moment?" on the 50-row sample and never gets a row from the future.
 
 ## Data source and terms
 
-<the CFTC; the report and dataset 6dca-aqww on publicreporting.cftc.gov; no API key; data/ is not in the repo;
-the fixture and the seed hold CFTC information; the web policy link, its public domain line and its acknowledgement request;
-MIT covers the code only; not affiliated with or endorsed by the CFTC; no accuracy guarantee>
+The data comes from the U.S. Commodity Futures Trading Commission (CFTC): the Commitments of Traders, Legacy Futures-Only report, dataset 6dca-aqww on publicreporting.cftc.gov. No API key is needed. `cotclock fetch` downloads it into `data/`, which is not in this repository. The repository keeps two small pieces of CFTC information: `tests/fixtures/legacy_fo_sample.json`, a 50-row sample used by the tests, and the release dates in `seeds/release_calendar.csv`. The dates of normal weeks come from the CFTC rule, changed dates from CFTC pages (one from a third-party copy of a CFTC notice).
+
+The CFTC web policy (https://www.cftc.gov/WebPolicy/index.htm) says government information on its website is in the public domain, and asks for acknowledgement when it is reused. This section is that acknowledgement. The MIT license in `LICENSE` covers the code and the documents of this repository, not the CFTC data. cotclock is not affiliated with or endorsed by the CFTC. The CFTC makes no guarantee about the accuracy of its data, and neither does this project.
 
 ## The twice-weekly change
 
-<the two press releases (27 Oct: the plan; 14 Dec: the start date) and a link; what the week-3 code did on a fresh fetch
-(make measure stopped; as_of did not leak: only if you ran the COULD of 4.0c part 6); the fix; 10 and 11 seconds>
+On 27 Oct 2026 the CFTC announced that the COT report would come out twice a week by the end of 2026 (press release 9316-26). On 14 Dec 2026 it set the start date: from 16 Dec 2026, Monday data comes out on Wednesday and Wednesday data on Friday, at 15:30 New York time (press release 9336-26, https://www.cftc.gov/PressRoom/PressReleases/9336-26). This happened while I was finishing v0.0.1.
+
+- Before the fix, the calendar had no row for the new report dates. In that case `make measure` stops with an error, and `as_of()` keeps returning the last report it knows: old, but never from the future.
+- The fix: calendar rows for the new reports, a `normal_release()` that switches to the new rule at report date 2026-12-14, a test for each rule, and the two weekly reports that the new schedule dropped (2026-12-15 and 2026-12-22) kept as old rows.
+- The three new reports up to 2026-12-21 reached the API 7 to 11 seconds after 15:30 New York time on their release days.
