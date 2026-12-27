@@ -10,6 +10,7 @@ cotclock is a point-in-time store for this report. It takes the release time of 
 - `seeds/release_calendar.csv` is the release calendar: the release time of each report since January 2022, and 98 of the 104 releases that the CFTC plans for 2027. Normal weeks follow the CFTC rule (Friday at 15:30 New York time, and since 16 Dec 2026 Wednesday too). Every changed date (holidays, a 2023 cyber incident, the 2025 shutdown, the twice-weekly switch) and every 2027 date cites its source. 13 planned dates that the CFTC later replaced stay in the file, marked in the column `superseded_by`.
 - `sql/01_positions_known.sql` joins the rows to the calendar, so each row gets `known_at`, the release time of its report. `sql/02_as_of.sql` returns the newest row per market that was public at a given moment. `docs/explain_as_of.md` explains its query plan.
 - `make measure` compares the naive rule (report date + 3 days at 15:30 New York time) with the calendar and writes `results/naive_lag.md`.
+- `make mart` builds the table `fct_positions_known` in a DuckDB file, with dbt. It is the same join, but a changed number becomes a new version (see "The mart").
 
 ## How to run it
 
@@ -19,6 +20,7 @@ You need make and uv, the Python package manager. uv installs Python 3.12 and th
 uv sync
 uv run cotclock fetch --since 2022-01-01
 make measure
+make mart
 make check
 ```
 
@@ -51,15 +53,48 @@ At noon on 20 Feb 2023 the newest public report was the one of 2023-01-24. The n
 - The same data gives the same `results/naive_lag.md`, byte for byte.
 - The number covers weekly reports only. From report date 2026-12-14 the COT report comes out twice a week. For the three twice-weekly reports up to 2026-12-21, the naive rule is 24 hours late, not early.
 
+## The mart
+
+`make mart` builds a small dbt project (the folder `dbt/`) on DuckDB. It reads the downloaded files and the release calendar, runs the unit tests and writes the database file `data/cotclock.duckdb`.
+
+`fct_positions_known` has one row per market, report date and version. `known_at` is the moment from which a backtest may use the row:
+
+- Version 1 is the first copy that was downloaded. It counts from the release time in the calendar.
+- If a later download has other numbers for the same report, that copy is a new version. It counts from the time of that download. The simpler rule "the newest copy wins" would put a later correction into the past.
+- A report without a calendar row is not dropped. Its version 1 stays in the table with an empty `known_at`. A later version of it counts from its download, like any other.
+
+The question from above, asked in the mart:
+
+```python
+import duckdb
+
+con = duckdb.connect("data/cotclock.duckdb", read_only=True)
+rows = con.execute("""
+    SELECT code, report_date, noncomm_long - noncomm_short AS net_position
+    FROM fct_positions_known
+    WHERE known_at <= TIMESTAMPTZ '2023-02-20 12:00:00 America/New_York'
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY code ORDER BY report_date DESC, version DESC) = 1
+    ORDER BY code
+""").fetchall()
+print(len(rows), rows[0][1])  # 30 2023-01-24
+```
+
+With the download of 10 Dec 2026 the table has 7,710 rows, all version 1. A second download on 26 Dec 2026 brought four new reports (120 rows) and no changed number. So the version rule is tested with a made-up market (`dbt/models/marts/_unit_tests.yml`).
+
+
 ## What is not done
 
-- Planned for v0.1: a dbt mart on DuckDB (staging models, a positions table, a 52-week z-score).
+- Planned for v0.1: a 52-week z-score in the mart, and tests on the finished tables.
+
 - Planned for v0.2: scheduled runs in the cloud, a diff between two fetches, and an alert when a report is late.
 - The 2027 rows are planned dates, up to the release of 29 Dec 2027. They come from the CFTC schedule of 14 Dec 2026, which the CFTC calls tentative. It prints only release days, so the report dates follow its rule: Monday data on Wednesday, Wednesday data on Friday. For the five Friday releases that a holiday moves to a Monday, I assume that the data day stays Wednesday. If the CFTC moves a release, its row must be replaced.
 - Six releases on that schedule have no row: 20 Jan, 17 Feb, 2 Jun, 7 Jul, 8 Sep and 13 Oct 2027. Each one is a Wednesday after a Monday holiday, and I found no CFTC page that says which day's data it will carry. After each of these releases a new download has a report date without a calendar row, and `make measure` stops with an error until the row is added.
-- `known_at` is the scheduled release time, not the arrival in the API (see "The number").
+- For the first copy of a report, `known_at` is the scheduled release time, not the arrival in the API (see "The number").
+
 - The values are the ones in the API on the day of the download. The CFTC updated the rows of one report after its release (2022-10-04, on 14 Oct 2022), and an as-of query for that week returns the updated rows. For my 30 markets the numbers are the same as on the original report pages (`BUGS.md`, entry 9).
-- Each `cotclock fetch` adds a new Parquet file. Two fetches that cover the same report dates put those rows twice in `positions_known`, and `as_of()` may return either copy. If the CFTC changed a row between them, it should return the copy that was public at the asked moment. That rule is not built yet.
+- Each `cotclock fetch` adds a new Parquet file. The mart keeps a changed number as a new version (see "The mart"). `as_of()` and `sql/02_as_of.sql` read the raw files and do not have this rule: with two fetches of the same report they may return either copy. With more than one fetch, ask the mart.
+- The mart is not built in CI, because there is no download there. Its unit tests run only with `make mart`.
+
 - Only the Legacy Futures-Only report. The other COT reports are not covered.
 - The tests never read `data/`. They use 50 rows from June to November 2026, without the long delays of 2023 and 2025, and one made-up row for a report that had two release plans. A change in the live data, like the twice-weekly switch, does not make CI fail.
 
