@@ -10,7 +10,8 @@ cotclock is a point-in-time store for this report. It takes the release time of 
 - `seeds/release_calendar.csv` is the release calendar: the release time of each report since January 2022, and 98 of the 104 releases that the CFTC plans for 2027. Normal weeks follow the CFTC rule (Friday at 15:30 New York time, and since 16 Dec 2026 Wednesday too). Every changed date (holidays, a 2023 cyber incident, the 2025 shutdown, the twice-weekly switch) and every 2027 date cites its source. 13 planned dates that the CFTC later replaced stay in the file, marked in the column `superseded_by`.
 - `sql/01_positions_known.sql` joins the rows to the calendar, so each row gets `known_at`, the release time of its report. `sql/02_as_of.sql` returns the newest row per market that was public at a given moment. `docs/explain_as_of.md` explains its query plan.
 - `make measure` compares the naive rule (report date + 3 days at 15:30 New York time) with the calendar and writes `results/naive_lag.md`.
-- `make mart` builds the table `fct_positions_known` in a DuckDB file, with dbt. It is the same join, but a changed number becomes a new version (see "The mart").
+- `make mart` builds two tables in a DuckDB file, with dbt. `fct_positions_known` is the same join, but a changed number becomes a new version. `fct_net_position_zscore` compares the net position with the last 52 weeks (see "The mart").
+
 
 ## How to run it
 
@@ -80,9 +81,16 @@ print(len(rows), rows[0][1])  # 30 2023-01-24
 ```
 
 With the download of 10 Dec 2026 the table has 7,710 rows, all version 1. A second download on 26 Dec 2026 brought four new reports (120 rows) and no changed number. So the version rule is tested with a made-up market (`dbt/models/marts/_unit_tests.yml`).
+`fct_net_position_zscore` compares the net position of the non-commercial traders (long minus short) with the last 52 weeks: z-score = (net position - mean) / standard deviation.
+
+- The window is the report itself and the 360 days before it. That is exactly 52 weekly reports. It counts days, not rows: since December 2026 the report comes twice a week, and 52 rows would soon cover only about half a year.
+- The z-score is empty when the window has fewer than 52 reports, so for the 51 oldest reports of each market. With the download of 10 Dec 2026 the table has 7,710 rows and 6,180 z-scores.
+- No z-score uses a later report: in all 7,710 rows, every report in the window was already public when the report itself came out.
+
 
 
 ## What is not done
+- Planned for v0.1: tests on the finished tables of the mart.
 
 - Planned for v0.1: a 52-week z-score in the mart, and tests on the finished tables.
 
@@ -90,6 +98,7 @@ With the download of 10 Dec 2026 the table has 7,710 rows, all version 1. A seco
 - The 2027 rows are planned dates, up to the release of 29 Dec 2027. They come from the CFTC schedule of 14 Dec 2026, which the CFTC calls tentative. It prints only release days, so the report dates follow its rule: Monday data on Wednesday, Wednesday data on Friday. For the five Friday releases that a holiday moves to a Monday, I assume that the data day stays Wednesday. If the CFTC moves a release, its row must be replaced.
 - Six releases on that schedule have no row: 20 Jan, 17 Feb, 2 Jun, 7 Jul, 8 Sep and 13 Oct 2027. Each one is a Wednesday after a Monday holiday, and I found no CFTC page that says which day's data it will carry. After each of these releases a new download has a report date without a calendar row, and `make measure` stops with an error until the row is added.
 - For the first copy of a report, `known_at` is the scheduled release time, not the arrival in the API (see "The number").
+- The z-score uses the first copy of each report (version 1), so a later correction does not change it. Each report counts once: in 2027 the newer weeks have two reports, so they count twice as much as the older ones.
 
 - The values are the ones in the API on the day of the download. The CFTC updated the rows of one report after its release (2022-10-04, on 14 Oct 2022), and an as-of query for that week returns the updated rows. For my 30 markets the numbers are the same as on the original report pages (`BUGS.md`, entry 9).
 - Each `cotclock fetch` adds a new Parquet file. The mart keeps a changed number as a new version (see "The mart"). `as_of()` and `sql/02_as_of.sql` read the raw files and do not have this rule: with two fetches of the same report they may return either copy. With more than one fetch, ask the mart.
