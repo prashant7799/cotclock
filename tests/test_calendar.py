@@ -64,3 +64,12 @@ def test_normal_release_twice_weekly_is_two_days_later() -> None:
     wednesday = normal_release(date(2026, 12, 16))
     assert monday.isoformat() == "2026-12-16T15:30:00-05:00"  # Monday data out on Wednesday
     assert wednesday.isoformat() == "2026-12-18T15:30:00-05:00"  # Wednesday data out on Friday
+
+
+def test_a_row_is_normal_exactly_when_it_follows_the_rule() -> None:
+    bad = []
+    for row in active_rows(load_calendar(SEED)):
+        follows_the_rule = row.release_at == normal_release(row.report_date)
+        if follows_the_rule != (row.rule == "normal"):
+            bad.append(row.report_date)
+    assert bad == []
