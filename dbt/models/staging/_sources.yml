@@ -1,6 +1,10 @@
 sources:
   - name: raw
     tables:
+      - name: legacy_fo
+        config:
+          meta:
+            external_location: "read_parquet('data/raw/legacy_fo/*.parquet')"
       - name: release_calendar
         config:
           meta:
