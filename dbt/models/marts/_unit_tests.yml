@@ -1,0 +1,22 @@
+unit_tests:
+  - name: a_report_without_a_calendar_row_stays
+    description: A report that is not in the calendar stays in the table. Its known_at is empty.
+    model: fct_positions_known
+    given:
+      - input: ref('stg_legacy_fo')
+        format: csv
+        rows: |
+          code,report_date,fetched_at
+          TEST01,2027-01-13,2027-01-21 09:00:00-05:00
+          TEST01,2027-01-15,2027-01-21 09:00:00-05:00
+      - input: ref('stg_release_calendar')
+        format: csv
+        rows: |
+          report_date,release_at
+          2027-01-13,2027-01-15 15:30:00-05:00
+    expect:
+      format: csv
+      rows: |
+        code,report_date,known_at
+        TEST01,2027-01-13,2027-01-15 15:30:00-05:00
+        TEST01,2027-01-15,
