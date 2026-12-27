@@ -1,0 +1,19 @@
+unit_tests:
+  - name: an_old_plan_gives_no_second_row
+    description: The report of 18 Nov 2025 had two release plans. Only the plan in force stays.
+    model: stg_release_calendar
+    given:
+      - input: source('raw', 'release_calendar')
+        format: sql
+        rows: |
+          SELECT
+              DATE '2025-11-18' AS report_date,
+              TIMESTAMP '2025-12-16 15:30' AS release_at_et,
+              DATE '2025-12-09' AS superseded_by
+          UNION ALL
+          SELECT DATE '2025-11-18', TIMESTAMP '2025-12-12 15:30', NULL
+    expect:
+      format: csv
+      rows: |
+        report_date,release_at
+        2025-11-18,2025-12-12 15:30:00-05:00
