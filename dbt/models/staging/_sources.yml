@@ -1,0 +1,7 @@
+sources:
+  - name: raw
+    tables:
+      - name: release_calendar
+        config:
+          meta:
+            external_location: "read_csv('seeds/release_calendar.csv')"

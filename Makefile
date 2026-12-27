@@ -1,4 +1,4 @@
-.PHONY: setup fmt lint test check measure
+.PHONY: setup fmt lint test check measure mart
 
 setup:
 		uv sync
@@ -19,3 +19,6 @@ check: lint test
 
 measure:
 		uv run cotclock measure
+
+mart:
+		uv run dbt build --project-dir dbt --profiles-dir dbt
