@@ -18,3 +18,8 @@ data/
 .ruff_cache/
 .pytest_cache/
 .vscode/
+
+# dbt
+target/
+logs/
+.user.yml

@@ -1,0 +1,8 @@
+cotclock:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/cotclock.duckdb
+      settings:
+        TimeZone: America/New_York

@@ -1,0 +1,5 @@
+name: cotclock
+profile: cotclock
+
+flags:
+  send_anonymous_usage_stats: false
