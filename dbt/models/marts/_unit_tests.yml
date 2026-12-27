@@ -20,3 +20,34 @@ unit_tests:
         code,report_date,known_at
         TEST01,2027-01-13,2027-01-15 15:30:00-05:00
         TEST01,2027-01-15,
+
+  - name: a_correction_counts_from_its_fetch
+    description: A made-up market. The report of 14 Dec changes and changes back. The report of 16 Dec changes once.
+    model: fct_positions_known
+    given:
+      - input: ref('stg_legacy_fo')
+        format: csv
+        rows: |
+          code,report_date,fetched_at,noncomm_long
+          TEST01,2026-12-14,2026-12-17 09:00:00-05:00,40
+          TEST01,2026-12-14,2026-12-19 09:00:00-05:00,40
+          TEST01,2026-12-14,2026-12-22 09:00:00-05:00,45
+          TEST01,2026-12-14,2026-12-24 09:00:00-05:00,40
+          TEST01,2026-12-16,2026-12-19 09:00:00-05:00,70
+          TEST01,2026-12-16,2026-12-22 09:00:00-05:00,70
+          TEST01,2026-12-16,2026-12-24 09:00:00-05:00,75
+      - input: ref('stg_release_calendar')
+        format: csv
+        rows: |
+          report_date,release_at
+          2026-12-14,2026-12-16 15:30:00-05:00
+          2026-12-16,2026-12-18 15:30:00-05:00
+    expect:
+      format: csv
+      rows: |
+        code,report_date,version,known_at,noncomm_long
+        TEST01,2026-12-14,1,2026-12-16 15:30:00-05:00,40
+        TEST01,2026-12-14,2,2026-12-22 09:00:00-05:00,45
+        TEST01,2026-12-14,3,2026-12-24 09:00:00-05:00,40
+        TEST01,2026-12-16,1,2026-12-18 15:30:00-05:00,70
+        TEST01,2026-12-16,2,2026-12-24 09:00:00-05:00,75
