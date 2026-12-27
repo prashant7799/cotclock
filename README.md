@@ -86,6 +86,8 @@ With the download of 10 Dec 2026 the table has 7,710 rows, all version 1. A seco
 - The window is the report itself and the 360 days before it. That is exactly 52 weekly reports. It counts days, not rows: since December 2026 the report comes twice a week, and 52 rows would soon cover only about half a year.
 - The z-score is empty when the window has fewer than 52 reports, so for the 51 oldest reports of each market. With the download of 10 Dec 2026 the table has 7,710 rows and 6,180 z-scores.
 - No z-score uses a later report: in all 7,710 rows, every report in the window was already public when the report itself came out.
+- A mean over the whole history would use later reports. Example: the 10-year Treasury note, report 2023-01-17. Compared with the last 52 weeks, its net short position was unusually large (z-score -2.62). Compared with the whole history it looks normal (0.45), because the short positions of the next years were much larger. In January 2023 nobody could know that.
+- How often this matters: take the mean and the standard deviation over all reports from January 2022 up to each report. Add the later reports too, and 525 of the 6,180 rows change their answer to "is the net position 2 or more standard deviations away from the mean?" (`dbt/analyses/look_ahead_in_the_mean.sql`).
 
 
 
